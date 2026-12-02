@@ -6,6 +6,7 @@ import '../../domain/domain.dart';
 import '../theme/app_spacing.dart';
 import '../theme/game_colors.dart';
 import 'mark_view.dart';
+import 'strike_effect.dart';
 import 'tactile.dart';
 
 /// The square board.
@@ -22,6 +23,7 @@ class BoardView extends StatelessWidget {
     this.winningLine,
     this.winLineProgress,
     this.focusCell,
+    this.lastMove,
   });
 
   final Board board;
@@ -35,6 +37,9 @@ class BoardView extends StatelessWidget {
   /// A cell to keep in view. When it changes on a board that is zoomed, the
   /// viewport pans gently until the cell is visible.
   final Position? focusCell;
+
+  /// The most recent move. Its mark arrives with the hammer or sword effect.
+  final Position? lastMove;
 
   /// The smallest tap target, in logical pixels.
   static const double minCellSize = 44;
@@ -66,6 +71,7 @@ class BoardView extends StatelessWidget {
           board: board,
           winningLine: winningLine,
           winLineProgress: winLineProgress,
+          lastMove: lastMove,
           cell: cell,
           onCellTap: onCellTap,
         );
@@ -93,6 +99,7 @@ class _Tray extends StatelessWidget {
     required this.board,
     required this.winningLine,
     required this.winLineProgress,
+    required this.lastMove,
     required this.cell,
     required this.onCellTap,
   });
@@ -100,6 +107,7 @@ class _Tray extends StatelessWidget {
   final Board board;
   final List<Position>? winningLine;
   final Animation<double>? winLineProgress;
+  final Position? lastMove;
   final double cell;
   final ValueChanged<Position> onCellTap;
 
@@ -126,6 +134,7 @@ class _Tray extends StatelessWidget {
                   position: Position(row, col),
                   mark: board.cellAt(Position(row, col)),
                   winning: winning.contains(Position(row, col)),
+                  isNew: lastMove == Position(row, col),
                   size: cell,
                   onTap: onCellTap,
                 ),
@@ -220,6 +229,7 @@ class _Cell extends StatelessWidget {
     required this.position,
     required this.mark,
     required this.winning,
+    required this.isNew,
     required this.size,
     required this.onTap,
   });
@@ -227,6 +237,9 @@ class _Cell extends StatelessWidget {
   final Position position;
   final Mark mark;
   final bool winning;
+
+  /// Whether this mark was the latest move, so it plays its placing effect.
+  final bool isNew;
   final double size;
   final ValueChanged<Position> onTap;
 
@@ -277,10 +290,15 @@ class _Cell extends StatelessWidget {
                         shape: BoxShape.circle,
                       ),
                     )
-                  : MarkView(
-                      key: ValueKey('mark-${mark == Mark.x ? 'x' : 'o'}-$id'),
+                  : StrikeEffect(
                       mark: mark,
-                      size: size * 0.5,
+                      cellSize: size,
+                      animate: isNew,
+                      child: MarkView(
+                        key: ValueKey('mark-${mark == Mark.x ? 'x' : 'o'}-$id'),
+                        mark: mark,
+                        size: size * 0.5,
+                      ),
                     ),
             ),
           ),

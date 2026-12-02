@@ -229,6 +229,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
                           winningLine: round.winningLine,
                           winLineProgress: _winLine,
                           focusCell: computerMove,
+                          lastMove: round.lastMove,
                           onCellTap: controller.onCellTapped,
                         ),
                       ),
