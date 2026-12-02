@@ -69,47 +69,51 @@ class FakeHaptics implements HapticsService {
   void mediumImpact() => events.add('mediumImpact');
 }
 
-/// Stands in for the ads SDK. By default an interstitial is always loaded
-/// and no rewarded ad is, so the result card shows only its normal button.
+/// Stands in for the ads SDK. By default no rewarded ad is loaded, so the
+/// result card shows only its normal button.
 class FakeAds implements AdService {
-  FakeAds({bool rewardedLoaded = false, this.interstitialLoaded = true})
-    : rewardedReady = ValueNotifier(rewardedLoaded);
+  FakeAds({bool rewardedLoaded = false, bool privacyOptions = false})
+    : rewardedReady = ValueNotifier(rewardedLoaded),
+      privacyOptionsRequired = ValueNotifier(privacyOptions);
 
   @override
   final ValueNotifier<bool> rewardedReady;
 
-  /// Whether an interstitial is ready; false behaves like being offline.
-  bool interstitialLoaded;
+  @override
+  final ValueNotifier<bool> privacyOptionsRequired;
 
   /// Whether watching the rewarded ad earns the reward, or it is closed early.
   bool earnReward = true;
 
   int initializeCalls = 0;
-  int interstitialsShown = 0;
   int rewardedShown = 0;
+  int privacyOptionsOpened = 0;
 
   @override
   Future<void> initialize() async => initializeCalls++;
 
-  /// When set, an interstitial stays open until this completes.
-  Completer<void>? holdInterstitial;
-
-  @override
-  Future<void> showInterstitial() async {
-    if (!interstitialLoaded) return;
-    interstitialsShown++;
-    await holdInterstitial?.future;
-  }
+  /// When set, a rewarded ad stays open until this completes with whether the
+  /// reward was earned.
+  Completer<bool>? holdRewarded;
 
   @override
   Future<bool> showRewarded() async {
     if (!rewardedReady.value) return false;
     rewardedShown++;
+    if (holdRewarded != null) {
+      return holdRewarded!.future;
+    }
     return earnReward;
   }
 
   @override
-  void dispose() {}
+  Future<void> showPrivacyOptions() async => privacyOptionsOpened++;
+
+  @override
+  void dispose() {
+    rewardedReady.dispose();
+    privacyOptionsRequired.dispose();
+  }
 }
 
 /// Remembers the intro flag in memory instead of on the device.

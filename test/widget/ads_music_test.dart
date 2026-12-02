@@ -102,33 +102,28 @@ void main() {
       expect(music.playing, isTrue);
     });
 
-    testWidgets('pauses while an ad is showing', (tester) async {
+    testWidgets('pauses while a rewarded ad is showing', (tester) async {
       final music = FakeMusic();
-      final ads = FakeAds()..holdInterstitial = Completer<void>();
+      final ads = FakeAds(rewardedLoaded: true)
+        ..holdRewarded = Completer<bool>();
       final ai = await pumpApp(tester, music: music, ads: ads);
       await tester.openGame();
 
-      // Four finished rounds bring the interstitial.
-      for (var i = 0; i < 3; i++) {
-        await tester.playRound(ai, computerWinTaps, computerWinReplies);
-        await tester.continueFromResult();
-      }
       await tester.playRound(ai, computerWinTaps, computerWinReplies);
       expect(music.playing, isTrue);
 
-      await tester.ensureVisible(continueButton);
-      await tester.tap(continueButton);
+      await tester.ensureVisible(_watchAd);
+      await tester.tap(_watchAd);
       await tester.pump();
-      expect(ads.interstitialsShown, 1);
+      expect(ads.rewardedShown, 1);
       expect(music.playing, isFalse);
       // The card waits behind the ad.
       expect(_overlay, findsOneWidget);
 
-      ads.holdInterstitial!.complete();
+      ads.holdRewarded!.complete(true);
       await tester.pumpAndSettle();
       expect(music.playing, isTrue);
       expect(_overlay, findsNothing);
-      expect(textOf(tester, 'score-computer'), '4');
     });
 
     testWidgets('pauses when the app goes to the background', (tester) async {
@@ -154,7 +149,7 @@ void main() {
   testWidgets('without internet nothing blocks: rounds keep flowing', (
     tester,
   ) async {
-    final ads = FakeAds()..interstitialLoaded = false;
+    final ads = FakeAds();
     final ai = await pumpApp(tester, ads: ads);
     await tester.openGame();
     for (var i = 0; i < 5; i++) {

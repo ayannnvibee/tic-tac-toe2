@@ -94,6 +94,11 @@ void main() {
     await _tap(tester, find.byKey(const ValueKey('how-to-play')));
     await _tap(tester, find.byKey(const ValueKey('tab-controls')));
 
+    expect(
+      find.byKey(const ValueKey('settings-privacy-options')),
+      findsNothing,
+    );
+
     await _tap(tester, find.byKey(const ValueKey('settings-privacy')));
     expect(textOf(tester, 'legal-title'), 'Privacy Policy');
     await tester.pageBack();
@@ -101,6 +106,26 @@ void main() {
 
     await _tap(tester, find.byKey(const ValueKey('settings-terms')));
     expect(textOf(tester, 'legal-title'), 'Terms of Use');
+  });
+
+  testWidgets('Settings shows Privacy Options only when UMP requires it', (
+    tester,
+  ) async {
+    final ads = FakeAds(privacyOptions: true);
+    await pumpApp(tester, ads: ads);
+    await _tap(tester, find.byKey(const ValueKey('how-to-play')));
+    await _tap(tester, find.byKey(const ValueKey('tab-controls')));
+
+    final privacyOptions = find.byKey(
+      const ValueKey('settings-privacy-options'),
+    );
+    expect(privacyOptions, findsOneWidget);
+    await _tap(tester, privacyOptions);
+    expect(ads.privacyOptionsOpened, 1);
+
+    ads.privacyOptionsRequired.value = false;
+    await tester.pumpAndSettle();
+    expect(privacyOptions, findsNothing);
   });
 
   for (final size in const [smallPhone, tallPhone]) {

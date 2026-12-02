@@ -50,16 +50,15 @@ PRODUCT RULES (source of truth)
 * AI makes exactly one legal move per turn, never out of turn, never on an occupied cell, and must not freeze the UI on large boards.
 * Gameplay is fully offline. No accounts, no backend, no analytics. The only network use is ads (INTERNET permission in the Android manifest).
 
-ADS (Google Mobile Ads, TEST IDs only for now)
+ADS (Google Mobile Ads, rewarded-only with UMP consent)
 
-* All ad IDs live in `lib/state/ad_config.dart` and the AdMob app ID in `android/app/src/main/AndroidManifest.xml`. They are Google's public test IDs: swap in real ones from an AdMob account before release.
-* All ad calls go through `AdService` (`lib/state/ad_service.dart`); tests use `FakeAds`. Ads never block or crash the game: if an ad is not loaded (offline, error) the game just carries on, and the rewarded button is hidden.
-* INTERSTITIAL: after every 4 finished rounds (win, loss or draw all count), shown when the result card button is tapped, before the next round starts.
+* All ad IDs live in `lib/state/ad_config.dart` and the AdMob app ID in `android/app/src/main/AndroidManifest.xml`. Release builds use the production rewarded ad unit ID; debug and profile builds use Google's official test rewarded ad unit ID.
+* All ad and UMP consent calls go through `AdService` (`lib/state/ad_service.dart`); tests use `FakeAds`. Ads never block or crash the game: UMP consent is verified before initializing the SDK or requesting ads, and if consent is not permitted or an ad is not loaded (offline, error) the game just carries on and the rewarded button is hidden.
+* When UMP requires a privacy options entry point, `Settings > Legal` (`lib/ui/screens/how_to_play_screen.dart`) shows a `Privacy Options` row that opens Google's UMP privacy options form.
 * REWARDED, a second button on the result card, only after a loss or a draw and only while a rewarded ad is loaded:
   * Loss, "Watch ad: second chance": on reward, the computer's winning move and the human's last move are undone and the same round continues. Scores unchanged.
   * Draw, "Watch ad: keep your level": on reward, a fresh board of the SAME size with both scores kept, instead of the reset to 3x3.
   * No reward (closed early, not loaded): nothing changes, the normal button does the normal thing.
-  * Watching a rewarded ad restarts the 4-round interstitial count, so two ads never run back to back.
 
 MUSIC
 

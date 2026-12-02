@@ -87,9 +87,9 @@ class _HowToPlayScreenState extends ConsumerState<HowToPlayScreen> {
                   ),
                   TextButton.icon(
                     key: const ValueKey('show-intro'),
-                    onPressed: () =>
-                        Navigator.of(context)
-                            .pushNamed(OnboardingScreen.routeName),
+                    onPressed: () => Navigator.of(
+                      context,
+                    ).pushNamed(OnboardingScreen.routeName),
                     icon: const Icon(Icons.slideshow),
                     label: const Text('Show intro again'),
                   ),
@@ -663,6 +663,25 @@ class _ControlsPanel extends ConsumerWidget {
                 subtitle: 'The rules for using the game',
                 onTap: () =>
                     LegalScreen.open(context, LegalDocument.termsOfUse),
+              ),
+              ValueListenableBuilder<bool>(
+                valueListenable: ref
+                    .watch(adServiceProvider)
+                    .privacyOptionsRequired,
+                builder: (context, isRequired, _) {
+                  if (!isRequired) return const SizedBox.shrink();
+                  return Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.sm),
+                    child: _LinkRow(
+                      rowKey: const ValueKey('settings-privacy-options'),
+                      icon: Icons.tune,
+                      title: 'Privacy Options',
+                      subtitle: 'Manage your ad consent choices',
+                      onTap: () =>
+                          ref.read(adServiceProvider).showPrivacyOptions(),
+                    ),
+                  );
+                },
               ),
             ],
           ),

@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../ai/ai.dart';
 import '../domain/domain.dart';
-import 'ad_config.dart';
 import 'ad_service.dart';
 import 'feedback.dart';
 import 'game_state.dart';
@@ -44,9 +43,6 @@ class GameController extends Notifier<GameState> {
   /// Bumped whenever the round in play is replaced, so an AI move that was
   /// requested for an earlier round can be recognised and dropped.
   int _generation = 0;
-
-  /// Rounds finished since the last full-screen ad.
-  int _finishedRounds = 0;
 
   /// The round as it was just before the human's latest move. A rewarded
   /// second chance after a loss goes back to it.
@@ -92,24 +88,9 @@ class GameController extends Notifier<GameState> {
   /// Starts the round that follows the finished one: a bigger board after a
   /// human win, the same size after a computer win, a full reset after a
   /// draw. Does nothing while a round is still being played.
-  ///
-  /// Every [AdConfig.roundsPerInterstitial] finished rounds an interstitial is
-  /// shown first; the next round starts once it is closed, or at once when no
-  /// ad is loaded.
   Future<void> continueToNextRound() async {
     final result = state.pendingResult;
     if (result == null || state.isShowingAd) return;
-
-    if (_finishedRounds >= AdConfig.roundsPerInterstitial) {
-      _finishedRounds = 0;
-      final roundId = state.roundId;
-      state = state.copyWith(isShowingAd: true);
-      await ref.read(adServiceProvider).showInterstitial();
-      if (!ref.mounted) return;
-      state = state.copyWith(isShowingAd: false);
-      // New Game may have replaced the round while the ad was up.
-      if (state.roundId != roundId || state.pendingResult != result) return;
-    }
 
     _generation++;
     _beforeHumanMove = null;
@@ -154,8 +135,7 @@ class GameController extends Notifier<GameState> {
   /// reward, a loss is taken back to just before their last move and the
   /// same round goes on; a draw starts a fresh board of the same size with
   /// both scores kept. Without the reward nothing changes and the result card
-  /// stays up. Watching resets the interstitial count, so two ads never run
-  /// back to back.
+  /// stays up.
   Future<void> watchAdToContinue() async {
     final result = state.pendingResult;
     if (!canContinueWithAd(result) || state.isShowingAd) return;
@@ -169,11 +149,11 @@ class GameController extends Notifier<GameState> {
       return;
     }
 
-    _finishedRounds = 0;
     if (result == RoundStatus.computerWon) {
       final before = _beforeHumanMove;
       if (before == null) return;
       _generation++;
+      _beforeHumanMove = null;
       state = state.copyWith(
         session: state.session.withRound(before),
         isAiThinking: false,
@@ -196,7 +176,6 @@ class GameController extends Notifier<GameState> {
 
   /// Shows [round] on the board, and its result if it has just ended.
   void _showRound(RoundState round) {
-    if (round.isOver) _finishedRounds++;
     state = state.copyWith(
       session: state.session.withRound(round),
       isAiThinking: false,

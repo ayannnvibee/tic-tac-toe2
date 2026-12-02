@@ -64,8 +64,11 @@ const List<LegalSection> _privacySections = [
         'the intro. They are deleted when you uninstall the game.',
   ]),
   LegalSection('Advertising', [
-    'The game is free and shows ads from Google AdMob, a service of Google. '
-        'To show and measure ads, Google may collect and use information from '
+    'The game is free and offers optional rewarded video ads from Google '
+        'AdMob, a service of Google. Ads are only shown when you choose to '
+        'watch one in return for an in-game option, such as a second chance '
+        'after losing or keeping your level after a draw.',
+    'To show and measure ads, Google may collect and use information from '
         'your device, such as its advertising ID, IP address, approximate '
         'location, device type and how you interact with ads. Google may use '
         'this to show you ads that are more relevant to you.',
@@ -73,9 +76,11 @@ const List<LegalSection> _privacySections = [
         'it. Google describes how it uses data at '
         'policies.google.com/technologies/partner-sites, and its privacy '
         'policy is at policies.google.com/privacy.',
-    'You can reset your advertising ID or opt out of personalised ads at any '
-        'time in your phone\'s settings (Settings > Google > Ads, or Settings '
-        '> Privacy > Ads, depending on your phone).',
+    'Where required by law, you can manage your ad consent choices under '
+        'Settings > Legal > Privacy Options. You can also reset your '
+        'advertising ID or opt out of personalised ads at any time in your '
+        'phone\'s settings (Settings > Google > Ads, or Settings > Privacy > '
+        'Ads, depending on your phone).',
   ]),
   LegalSection('Internet access', [
     'Gameplay works fully offline. The game only uses the internet to load '
@@ -117,10 +122,11 @@ const List<LegalSection> _termsSections = [
         'the law allows it.',
   ]),
   LegalSection('Ads', [
-    'The game is free and supported by ads from Google AdMob. Some features, '
-        'such as a second chance after losing, are offered in return for '
-        'watching an ad. Ads are provided by Google and its partners, and we '
-        'are not responsible for their content or for the sites they link to.',
+    'The game is free and supported by optional rewarded ads from Google '
+        'AdMob. Features such as a second chance after losing or keeping your '
+        'level after a draw are offered in return for choosing to watch an ad. '
+        'Ads are provided by Google and its partners, and we are not '
+        'responsible for their content or for the sites they link to.',
   ]),
   LegalSection('Ownership', [
     'The game, its design, artwork, sounds and code belong to '
